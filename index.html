@@ -3,275 +3,435 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPTIMIZADOR DE CORTES LINEALES - DATAWAVES</title>
-    <link rel="stylesheet" href="style.css">
+    <title>DATAWAVES - LINEAL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- SDK de Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
+        /* =========================================================
+           TEMA UNIFICADO - DATAWAVES OPTIMIZADOR LINEAL
+           (misma estética que GUILLOTINA, acento mandarina)
+           ========================================================= */
+        :root {
+            --dw-accent: #ff846a;          /* acento */
+            --dw-accent-dark: #e86c52;     /* hover */
+            --dw-accent-deep: #b8503a;     /* estado activo */
+            --dw-accent-light: #ffa48f;    /* textos de acento */
+            --dw-accent-soft: rgba(255, 132, 106, 0.55);
+            --dw-bg-main: #1e2024;
+            --dw-header: #1a1c20;
+            --dw-bg-card: #2b2e33;
+            --dw-bg-input: #33363c;
+            --dw-border: #3a3d43;
+            --dw-text-main: #c2c2d0;
+        }
+
+        html, body {
+            background-color: var(--dw-bg-main) !important;
+            color: var(--dw-text-main) !important;
+            font-family: 'Roboto', Arial, sans-serif;
+            font-size: 13px;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .form-control, select, input {
+            background-color: var(--dw-bg-input) !important;
+            color: var(--dw-text-main) !important;
+            border: 1px solid #44474e !important;
+            padding: 8px 12px;
+            border-radius: 7px;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .form-control:focus, select:focus, input:focus { border-color: var(--dw-accent) !important; }
+        input::placeholder { color: #6f6f82 !important; }
+
+        .card {
+            background-color: var(--dw-bg-card) !important;
+            border: 1px solid #32353b !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        }
+
         .field-locked {
-            background-color: #1a1a22 !important;
-            color: #5c5c6e !important;
-            border-color: #2e2e3a !important;
+            background-color: #26292d !important;
+            color: #666679 !important;
+            border-color: #33363c !important;
             cursor: not-allowed !important;
         }
-        
+
+        .lbl {
+            display: block; margin-bottom: 5px; font-size: 10px; color: #8f8fa1; font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
         .btn-app {
             font-size: 11px !important;
             font-weight: 600 !important;
             letter-spacing: 0.5px !important;
             text-transform: uppercase !important;
             border: none !important;
-            border-radius: 4px !important;
-            padding: 6px 14px !important;
+            border-radius: 6px !important;
+            padding: 7px 16px !important;
             cursor: pointer;
             outline: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             white-space: nowrap;
+            font-family: inherit;
         }
+        .btn-accent { background: var(--dw-accent) !important; color: #ffffff !important; }
+        .btn-accent:not(:disabled):hover { background: var(--dw-accent-dark) !important; }
+        .btn-neutral { background: #4a4e56 !important; color: #ffffff !important; }
+        .btn-neutral:not(:disabled):hover { background: #575c65 !important; }
+        .btn-app:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* QUITADOR DE FLECHAS EN CAMPOS NUMÉRICOS */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
-        }
-        input[type=number] { 
-            -moz-appearance: textfield; 
-        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
 
-        /* ESTILOS PARA LOS BOTONES DE ICONOS GENERALES */
+        /* BOTONES ICONO (sólidos) */
         .icon-btn {
-            background: transparent !important;
-            border: none !important;
-            cursor: pointer;
-            padding: 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: filter 0.2s, opacity 0.2s;
+            background: var(--dw-accent) !important; border: 1px solid var(--dw-accent) !important; border-radius: 6px; cursor: pointer;
+            width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+            transition: background-color 0.15s, border-color 0.15s, opacity 0.15s; flex: 0 0 auto;
         }
         .icon-btn svg {
-            width: 18px;
-            height: 18px;
-            stroke: #b35500;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.2s;
+            width: 16px; height: 16px; stroke: #ffffff; stroke-width: 2.2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
         }
-        .icon-btn:disabled {
-            opacity: 0.3 !important;
-            cursor: not-allowed !important;
+        .icon-btn:not(:disabled):hover { background: var(--dw-accent-dark) !important; border-color: var(--dw-accent-dark) !important; }
+        .icon-btn:disabled { background: #2b2e33 !important; border-color: #3a3d43 !important; cursor: not-allowed !important; }
+        .icon-btn:disabled svg { stroke: #5a5a6c; }
+        #btn-colorblind-mode.active-mode { background: var(--dw-accent-deep) !important; border-color: #ffffff !important; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+        .icon-btn-neutral { background: #4a4e56 !important; border-color: #4a4e56 !important; }
+        .icon-btn-neutral:not(:disabled):hover { background: #575c65 !important; border-color: #575c65 !important; }
+        #btn-admin.admin-on { background: var(--dw-accent) !important; border-color: var(--dw-accent) !important; }
+        .parts-table .icon-btn { width: 28px; height: 28px; }
+        .parts-table .icon-btn svg { width: 13px; height: 13px; }
+
+        /* CANDADO DE CAMPO (largo / hoja) */
+        .field-lock-btn {
+            background: #33363c; border: 1px solid #44474e; color: #c2c2d0; border-radius: 7px;
+            width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s; padding: 0; flex: 0 0 auto;
         }
-        .icon-btn:not(:disabled):hover svg {
-            stroke: #e06b00 !important;
-            filter: drop-shadow(0 0 2px rgba(224, 107, 0, 0.6));
+        .field-lock-btn:hover { border-color: var(--dw-accent); background: #3a3d43; }
+        .field-lock-btn.unlocked { border-color: var(--dw-accent); color: #ffffff; background: var(--dw-accent); }
+        .field-lock-btn svg {
+            width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
         }
 
-        /* ESTADO ACTIVO PARA EL MODO DALTÓNICO O DESBLOQUEO */
-        .icon-btn.active-mode svg, .icon-btn.unlocked svg, .btn-add-box.active-mode svg {
-            stroke: #28a745 !important;
-            filter: drop-shadow(0 0 3px rgba(40, 167, 69, 0.8));
-        }
+        /* TABLAS: encabezado redondeado y separadores finos */
+        .parts-table thead th, .prog-table thead th { background: #3b3e45; }
+        .parts-table thead th:first-child, .prog-table thead th:first-child { border-radius: 6px 0 0 6px; }
+        .parts-table thead th:last-child, .prog-table thead th:last-child { border-radius: 0 6px 6px 0; }
+        .parts-table tbody tr + tr > td, .prog-table tbody tr + tr > td { border-top: 1px solid #3a3d43; }
+        .prog-table td { color: #c2c2d0; }
+        .parts-table tbody tr.part-row-editing > td,
+        .parts-table tbody tr.part-row-editing + tr > td { border-top-color: transparent; }
+        .part-row-editing > td { background: #3a3d44; color: #ffffff; }
+        .part-row-editing > td:first-child { border-radius: 6px 0 0 6px; }
+        .part-row-editing > td:last-child { border-radius: 0 6px 6px 0; }
+        .part-row-editing .icon-btn { border-color: #ffffff !important; }
 
-        /* ESTILO ESPECÍFICO PARA EL BOTÓN CUADRADO DE AGREGAR PIEZAS */
         .btn-add-box {
-            background-color: #23232c !important;
-            border: 1px solid #b35500 !important;
-            border-radius: 4px !important;
-            width: 34px !important;
-            height: 34px !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background-color 0.2s, border-color 0.2s;
-            padding: 0 !important;
+            background-color: var(--dw-accent) !important; border: 1px solid var(--dw-accent) !important;
+            border-radius: 7px !important; width: 36px !important; height: 36px !important;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s; padding: 0 !important; flex: 0 0 auto;
         }
         .btn-add-box svg {
-            width: 18px;
-            height: 18px;
-            stroke: #b35500;
-            stroke-width: 2;
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.2s;
+            width: 18px; height: 18px; stroke: #ffffff; stroke-width: 2.4; fill: none;
+            stroke-linecap: round; stroke-linejoin: round;
         }
-        .btn-add-box.active-mode {
-            border-color: #28a745 !important;
+        .btn-add-box:hover { background-color: var(--dw-accent-dark) !important; border-color: var(--dw-accent-dark) !important; }
+        .btn-add-box.neutral { background-color: #4a4e56 !important; border-color: #4a4e56 !important; }
+        .btn-add-box.neutral:hover { background-color: #575c65 !important; border-color: #575c65 !important; }
+
+        /* FILAS DE CARGA */
+        .input-row { display: grid; grid-template-columns: 1.5fr 1.2fr 1fr auto; gap: 8px; align-items: end; }
+        .input-row input { height: 36px; }
+        .input-row .row-actions { display: flex; gap: 6px; align-items: center; height: 36px; }
+        .edit-panel {
+            background: #26292d; border: 1px solid var(--dw-accent); border-radius: 10px; padding: 12px;
         }
-        .btn-add-box:hover {
-            background-color: #2a2a36 !important;
-            border-color: #e06b00 !important;
+        .edit-panel .lbl { color: var(--dw-accent-light); }
+
+        /* BARRAS RESULTANTES */
+        .program-card { background: #26292d; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; border: 1px solid transparent; transition: border-color 0.15s; }
+        .program-card:hover { border-color: var(--dw-accent-soft); }
+        .bar-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        .bar-title { font-size: 12px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.3px; }
+        .bar-title .acc { color: var(--dw-accent-light); }
+        .bar-track {
+            position: relative; height: 38px; background: #1a1c20; border-radius: 6px; display: flex; overflow: hidden;
+            padding: 1px; gap: 1px; box-sizing: border-box; border: 2px solid #4a4e56;
         }
-        .btn-add-box:hover svg {
-            stroke: #e06b00 !important;
+        .cut-block {
+            flex: 0 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #fff; overflow: hidden; white-space: nowrap; padding: 0 3px; box-sizing: border-box; border-radius: 3px; min-width: 0;
+            -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
-        .btn-add-box.active-mode:hover svg {
-            stroke: #28a745 !important;
+        .cut-block strong { font-size: 10px; line-height: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+        .cut-block span { font-size: 9px; line-height: 11px; font-family: 'Roboto Mono', monospace; color: rgba(255,255,255,0.9); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .cut-block.cb-pattern { background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.18) 4px, rgba(255,255,255,0.18) 8px); }
+        .waste-block {
+            flex: 1 1 auto; border-radius: 3px; min-width: 0;
+            background: repeating-linear-gradient(45deg, rgba(255,255,255,0.06), rgba(255,255,255,0.06) 5px, transparent 5px, transparent 10px);
+            display: flex; align-items: center; justify-content: center; font-size: 9px; color: #6f6f82; font-family: 'Roboto Mono', monospace; overflow: hidden; white-space: nowrap;
+        }
+        .bar-info { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 9px; font-size: 11px; color: #a9a9b9; font-family: 'Roboto Mono', monospace; }
+        .bar-info b { color: #d0d0dc; font-weight: 700; }
+        .eff-pill { display: inline-flex; align-items: baseline; gap: 6px; background: #33363c; border-radius: 8px; padding: 4px 12px; font-family: 'Roboto Mono', monospace; font-size: 11px; }
+        .eff-pill .k { color: #8f8fa1; }
+        .eff-pill strong { color: var(--dw-accent-light); font-size: 14px; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .stat { background: #26292d; border-radius: 10px; padding: 10px 14px; }
+        .stat .k { font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; }
+        .stat .v { font-size: 16px; font-weight: 700; color: #d0d0dc; font-family: 'Roboto Mono', monospace; margin-top: 2px; }
+        .stat .v.acc { color: var(--dw-accent-light); }
+
+        /* AVISO FLOTANTE */
+        #toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+            background: #2b2e33; border: 1px solid var(--dw-accent); color: #c2c2d0; font-size: 11px;
+            font-weight: 600; padding: 10px 16px; border-radius: 8px; z-index: 10005;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6); display: none; letter-spacing: 0.3px; max-width: 80vw; text-align: center;
+        }
+
+        /* VENTANAS EMERGENTES (admin / listado de perfiles) */
+        .dw-modal {
+            position: fixed; inset: 0; z-index: 10004; background: rgba(0, 0, 0, 0.72); display: none;
+            align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+        }
+        .dw-modal .modal-box {
+            background: #2b2e33; border: 1px solid #3a3d43; border-radius: 12px; width: 100%;
+            max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+        }
+        .dw-modal .modal-head {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px;
+            border-bottom: 1px solid #3a3d43; font-size: 14px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.4px;
+        }
+        .dw-modal .modal-body { padding: 16px 20px 20px; overflow-y: auto; }
+        .dw-modal .modal-foot { display: flex; justify-content: space-between; gap: 8px; padding: 14px 20px; border-top: 1px solid #3a3d43; flex-wrap: wrap; }
+        .catalog-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 12px; }
+        .catalog-table th { text-align: left; font-size: 10px; color: #8f8fa1; font-weight: 700; letter-spacing: 0.5px; padding: 0 6px; }
+        .catalog-table td { padding: 0 6px; }
+        .catalog-table input { height: 34px; }
+        .catalog-table input.invalid { border-color: #e05a5a !important; }
+        .catalog-note { font-size: 11px; font-weight: 600; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; }
+
+        .print-only { display: none; }
+
+        /* =========================================================
+           IMPRESIÓN A4 (blanco y negro, cada pieza con su gris)
+           ========================================================= */
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            html, body { background: #ffffff !important; color: #000000 !important; }
+            body > div { padding: 0 !important; max-width: none !important; }
+            header, .card:not(#results-card), button, .no-print, #toast, .dw-modal { display: none !important; }
+            .print-only { display: block !important; }
+            #results-card { border: none !important; background: #ffffff !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+            #results-card > h4 { display: none !important; }
+            #results-card * { color: #000000 !important; }
+            .results-head { margin-bottom: 4mm !important; }
+            .stat-grid { grid-template-columns: repeat(6, 1fr) !important; gap: 2mm !important; margin-bottom: 4mm !important; }
+            .stat { background: #ffffff !important; border: 1px solid #000 !important; border-radius: 0 !important; padding: 1.5mm 2.5mm !important; }
+            .stat .v { font-size: 12px !important; }
+            .program-card {
+                background: #ffffff !important; border: 1px solid #000000 !important; border-radius: 0 !important;
+                padding: 2.5mm 3.5mm !important; margin-bottom: 3mm !important; break-inside: avoid; page-break-inside: avoid;
+            }
+            .bar-head { margin-bottom: 2mm !important; }
+            .bar-track { background: #ffffff !important; border: 1px solid #000 !important; border-radius: 0 !important; height: 11mm !important; padding: 0 !important; gap: 0 !important; }
+            .cut-block { background: var(--pf, #e6e6e6) !important; background-image: none !important; border-right: 1px solid #000 !important; border-radius: 0 !important; }
+            .cut-block strong, .cut-block span { color: #000 !important; }
+            .waste-block {
+                background: #ffffff !important; border-radius: 0 !important;
+                background-image: repeating-linear-gradient(45deg, #bbb, #bbb 1px, #fff 1px, #fff 5px) !important;
+                -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+            }
+            .bar-info { margin-top: 1.5mm !important; }
+            .eff-pill { background: none !important; padding: 0 !important; }
+            table, thead tr, tbody tr, th, td { background: #ffffff !important; }
+            table { border-collapse: collapse !important; border: 1px solid #000 !important; }
+            th, td { border: 1px solid #000000 !important; color: #000000 !important; border-radius: 0 !important; padding: 1.2mm 2.5mm !important; font-size: 10px !important; }
+            .print-parts { break-inside: avoid; margin-bottom: 4mm !important; }
         }
     </style>
 </head>
-<body style="background-color: #121217; color: #c2c2d0; font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 0;">
+<body>
 
-    <!-- BARRA SUPERIOR HEADER -->
-    <header style="background-color: #141419; border-bottom: 1px solid #282833; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center;">
-        
-        <!-- IZQUIERDA: LOGO -->
+    <div id="toast"></div>
+
+    <!-- ADMIN: CONTRASEÑA -->
+    <div id="admin-login-modal" class="dw-modal">
+        <div class="modal-box" style="max-width: 380px;">
+            <div class="modal-head"><span>ACCESO ADMINISTRADOR</span></div>
+            <form id="admin-login-form" class="modal-body" autocomplete="off">
+                <input type="password" id="admin-password" class="form-control" placeholder="Contraseña" style="text-align: center; height: 38px;">
+                <div id="admin-login-error" style="display: none; color: #ff7b7b; font-size: 11px; font-weight: 700; margin-top: 8px; text-align: center;">CONTRASEÑA INCORRECTA.</div>
+                <div style="display: flex; gap: 8px; margin-top: 14px;">
+                    <button type="button" class="btn-app btn-neutral" id="btn-admin-login-cancel" style="flex: 1;">CANCELAR</button>
+                    <button type="submit" class="btn-app btn-accent" style="flex: 1;">DESBLOQUEAR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN: LISTADO DE PERFILES / CAÑOS -->
+    <div id="catalog-modal" class="dw-modal">
+        <div class="modal-box" style="max-width: 940px;">
+            <div class="modal-head">
+                <span>LISTADO DE PERFILES</span>
+                <button type="button" class="btn-app btn-neutral" id="btn-admin-logout" title="Bloquear el modo administrador">CERRAR SESIÓN ADMIN</button>
+            </div>
+            <div class="modal-body">
+                <div id="catalog-mode-note" class="catalog-note" style="display: none;"></div>
+                <table class="catalog-table">
+                    <thead><tr><th style="width: 16%;">CÓDIGO</th><th>DESCRIPCIÓN</th><th style="width: 20%;">CATEGORÍA</th><th style="width: 13%;">LARGO (mm)</th><th style="width: 44px;"></th></tr></thead>
+                    <tbody id="catalog-rows"></tbody>
+                </table>
+                <button type="button" class="btn-app" id="btn-catalog-add" style="background: #33363c; color: var(--dw-accent-light); border: 1px solid #44474e !important; margin-top: 6px;">+ AGREGAR FILA</button>
+            </div>
+            <div class="modal-foot">
+                <span style="font-size: 10px; color: #8f8fa1; align-self: center;">EL CÓDIGO NO SE PUEDE REPETIR. EL LARGO SE PUEDE CAMBIAR EN CADA PROYECTO.</span>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-app btn-neutral" id="btn-catalog-cancel">CANCELAR</button>
+                    <button type="button" class="btn-app btn-accent" id="btn-catalog-save">GUARDAR LISTADO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header style="background-color: #1a1c20; min-height: 64px; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <span style="font-size: 16px; font-weight: bold; letter-spacing: 1px; color: #ffffff; margin-right: 8px;">DATAWAVES <span style="color: #b35500;">OPTIMIZER</span></span>
+            <span style="font-size: 18px; font-weight: 700; letter-spacing: 0.3px; color: #d0d0dc;">DATAWAVES - <span style="color: var(--dw-accent);">LINEAL</span></span>
         </div>
 
-        <!-- DERECHA: SELECT + ADMIN + ICONOS -->
         <div style="display: flex; align-items: center; gap: 14px;">
-            <select id="saved-projects-select" class="form-control" style="width: 440px; height: 31px; font-size: 11px; padding: 4px 8px; background-color: #23232c; border: 1px solid #333342; color: #c2c2d0; border-radius: 4px;">
+            <select id="saved-projects-select" class="form-control" style="width: 240px; height: 34px; font-size: 12px; padding: 0 10px;">
                 <option value="">-- SELECCIONAR --</option>
             </select>
 
-            <!-- BOTÓN ADMIN -->
-            <button id="btn-admin" class="btn-app" style="background-color: #23232c; border: 1px solid #b35500 !important; color: #b35500; height: 31px;">ADMIN</button>
-
-            <div style="display: flex; align-items: center; gap: 10px; border-left: 1px solid #282833; padding-left: 14px;">
-                <!-- 1. ACTUALIZAR -->
+            <div style="display: flex; align-items: center; gap: 6px; border-left: 1px solid #3a3d43; padding-left: 12px;">
                 <button id="btn-update-project" class="icon-btn" title="Actualizar" disabled>
                     <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.73-5.73"/></svg>
                 </button>
-                
-                <!-- 2. GUARDAR (REGISTRAR) -->
                 <button id="btn-save-project" class="icon-btn" title="Registrar" disabled>
                     <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                 </button>
-                
-                <!-- 3. ELIMINAR -->
                 <button id="btn-delete-project" class="icon-btn" title="Eliminar" disabled>
                     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
-                
-                <!-- 4. IMPORTAR -->
                 <input type="file" id="import-file-input" accept=".json" style="display: none;">
                 <button id="btn-import-project" class="icon-btn" title="Importar">
                     <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
                 </button>
-                
-                <!-- 5. EXPORTAR -->
                 <button id="btn-export-project" class="icon-btn" title="Exportar" disabled>
                     <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </button>
-
-                <!-- 6. MODO DALTÓNICO -->
-                <button id="btn-colorblind-mode" class="icon-btn" title="Modo Daltónico (Alto Contraste y Patrones)">
+                <button id="btn-admin" class="icon-btn icon-btn-neutral" title="Admin · listado de perfiles">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </button>
+                <button id="btn-colorblind-mode" class="icon-btn" title="Modo Daltónico">
                     <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <div style="padding: 18px 20px;">
-        
-        <!-- PANEL DE ADMINISTRACIÓN -->
-        <div id="admin-controls-container" style="display: none; margin-bottom: 16px; background-color: #1d1d24; border: 1px solid #b35500; padding: 12px; border-radius: 6px; align-items: center; gap: 10px;">
-            <span style="font-size: 11px; font-weight: bold; color: #b35500;">MODO ADMIN ACTIVO:</span>
-            <button id="btn-open-excel-db" class="btn-app" style="background-color: #b35500; color: #ffffff;">BASE DE DATOS EXCEL</button>
-        </div>
+    <div style="max-width: 1440px; margin: 0 auto; padding: 32px 20px; box-sizing: border-box;">
 
-        <!-- PRIMERA TARJETA -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: 2.2fr auto 1fr 0.5fr auto 0.6fr 1fr 3fr 1.5fr 1.5fr; gap: 12px; align-items: end;">
+        <!-- CABECERA DEL PROYECTO -->
+        <div class="card" style="padding: 22px 24px; border-radius: 12px; margin-bottom: 24px;">
+            <div style="display: grid; grid-template-columns: 2fr auto 1fr 2fr 1.5fr 1.5fr; gap: 10px; align-items: end;">
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">NOMBRE DEL PROYECTO</label>
+                    <label class="lbl">NOMBRE DEL PROYECTO</label>
                     <input type="text" id="project-name" class="form-control" placeholder="NOMBRE DEL PROYECTO">
                 </div>
-                <div style="width: 1px; background-color: #2a2a36; height: 100%; min-height: 45px;"></div>
+                <div style="width: 1px; background-color: #3a3d43; height: 100%; min-height: 45px;"></div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">LARGO DEL PERFIL</label>
-                    <div style="display: flex; gap: 4px; align-items: center;">
-                        <input type="number" id="bar-length" class="form-control field-locked" value="6000" min="100" disabled readonly>
-                        <button id="btn-unlock-bar" class="icon-btn" title="Desbloquear edición de largo" style="padding: 2px;">
-                            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                        </button>
-                    </div>
+                    <label class="lbl">OF</label>
+                    <input type="text" id="doc-of" class="form-control" autocomplete="off" placeholder="Pegar datos u OF" title="Pegá acá los datos de la orden (ID / OF / DESCRIPCIÓN / CLIENTE / OBRA) o escribí la OF">
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">HOJA</label>
-                    <div style="display: flex; gap: 4px; align-items: center;">
-                        <input type="number" id="blade-width" class="form-control field-locked" value="0" min="0" disabled readonly>
-                        <button id="btn-unlock-blade" class="icon-btn" title="Desbloquear edición de hoja" style="padding: 2px;">
-                            <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                        </button>
-                    </div>
-                </div>
-                <div style="width: 1px; background-color: #2a2a36; height: 100%; min-height: 45px;"></div>
-                <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">ID</label>
-                    <input type="text" id="doc-id" class="form-control" autocomplete="off">
-                </div>
-                <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">OF</label>
-                    <input type="text" id="doc-of" class="form-control field-locked" disabled readonly>
-                </div>
-                <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN</label>
+                    <label class="lbl">DESCRIPCIÓN</label>
                     <input type="text" id="doc-descripcion" class="form-control field-locked" disabled readonly>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">CLIENTE</label>
+                    <label class="lbl">CLIENTE</label>
                     <input type="text" id="doc-cliente" class="form-control field-locked" disabled readonly>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">OBRA</label>
+                    <label class="lbl">OBRA</label>
                     <input type="text" id="doc-obra" class="form-control field-locked" disabled readonly>
                 </div>
             </div>
         </div>
 
-        <!-- SECCIÓN: TIPO DE PERFIL -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 16px; border-radius: 6px; margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: 1.5fr 2fr 2fr; gap: 12px; align-items: end;">
+        <!-- PERFIL + PIEZAS -->
+        <div class="card" style="padding: 22px 24px; border-radius: 12px; margin-bottom: 24px;">
+
+            <div style="display: grid; grid-template-columns: 2.6fr 1.3fr 1fr 0.8fr; gap: 12px; margin-bottom: 20px; background: #26292d; padding: 16px; border-radius: 10px;">
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #b35500; font-weight: 700; text-transform: uppercase;">CÓDIGO DE PERFIL</label>
-                    <input type="text" id="excel-codigo" class="form-control" placeholder="INGRESE CÓDIGO" autocomplete="off">
+                    <label class="lbl">PERFIL (LISTADO)</label>
+                    <select id="profile-select" class="form-control" title="Listado de perfiles (se edita desde el botón Admin)"></select>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">DESCRIPCIÓN DE PERFIL</label>
-                    <input type="text" id="excel-descripcion" class="form-control field-locked" disabled readonly>
+                    <label class="lbl">CATEGORÍA</label>
+                    <input type="text" id="profile-categoria" class="form-control field-locked" disabled readonly>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-size: 9px; color: #828292; font-weight: 600; text-transform: uppercase;">CATEGORÍA DE PERFIL</label>
-                    <input type="text" id="excel-categoria" class="form-control field-locked" disabled readonly>
+                    <label class="lbl">LARGO DEL PERFIL (mm)</label>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <input type="number" id="bar-length" class="form-control field-locked" value="6000" min="100" disabled readonly style="height: 36px;">
+                        <button type="button" id="btn-unlock-bar" class="field-lock-btn" title="Desbloquear para cambiar el largo (p. ej. un recorte)">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="lbl">HOJA (mm)</label>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <input type="number" id="blade-width" class="form-control field-locked" value="0" min="0" disabled readonly style="height: 36px;">
+                        <button type="button" id="btn-unlock-blade" class="field-lock-btn" title="Desbloquear para cambiar el espesor de hoja">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- SEGUNDA TARJETA: CARGA MÚLTIPLE EN IZQUIERDA Y TABLA ORIGINAL EN DERECHA -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 18px; border-radius: 6px; margin-bottom: 16px;">
-            <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start;">
-                
-                <!-- COLUMNA IZQUIERDA: CONTENEDOR DINÁMICO DE FILAS -->
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div id="input-rows-container" style="display: flex; flex-direction: column; gap: 10px; padding-right: 4px;">
-                        <!-- Aquí se inyectan las filas dinámicas de entrada -->
-                    </div>
-                    <div style="display: flex; gap: 10px; align-items: center; margin-top: 4px;">
-                        <button id="btn-optimize" class="btn-app" style="background-color: #b35500; color: #ffffff; height: 36px; flex: 1;">CALCULAR OPTIMIZACIÓN</button>
-                        <button id="btn-add-row" class="btn-app" style="background-color: #23232c; border: 1px solid #b35500 !important; color: #b35500; height: 36px; padding: 0 16px !important;">+ FILAS</button>
+            <div style="display: grid; grid-template-columns: 1fr auto 1.3fr; gap: 20px; align-items: start;">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div id="input-rows-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    <div style="display: flex; gap: 10px; margin-top: 6px;">
+                        <button id="btn-optimize" class="btn-app btn-accent" style="height: 40px; padding: 0 22px !important; flex: 1; border-radius: 8px !important; font-size: 12px !important;">CALCULAR OPTIMIZACIÓN</button>
+                        <button id="btn-add-row" class="btn-app btn-neutral" style="height: 40px; padding: 0 18px !important; border-radius: 8px !important;">+ FILAS</button>
                     </div>
                 </div>
 
-                <div style="width: 1px; background-color: #2a2a36; height: 100%; min-height: 110px;"></div>
+                <div style="width: 1px; background-color: #3a3d43; height: 100%; min-height: 110px;"></div>
 
-                <!-- COLUMNA DERECHA: TABLA DE PIEZAS AGREGADAS -->
                 <div>
-                    <table style="width: 100%; border-collapse: collapse;">
+                    <table class="parts-table" style="width: 100%; border-collapse: separate; border-spacing: 0;">
                         <thead>
-                            <tr style="background-color: #2d2c38; color: #a5a5b5;">
-                                <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">PIEZA</th>
-                                <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">LONGITUD (mm)</th>
-                                <th style="padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 700;">CANTIDAD</th>
-                                <th style="padding: 7px 10px; text-align: center; font-size: 10px; font-weight: 700;">ACCIONES</th>
+                            <tr style="color: #c2c2d0;">
+                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700;">PIEZA</th>
+                                <th style="padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700;">LONGITUD</th>
+                                <th style="padding: 10px 12px; text-align: center; font-size: 11px; font-weight: 700;">CANT.</th>
+                                <th style="padding: 10px 12px; text-align: center; font-size: 11px; font-weight: 700;">ACCIONES</th>
                             </tr>
                         </thead>
                         <tbody id="parts-table-body"></tbody>
@@ -280,109 +440,1047 @@
             </div>
         </div>
 
-        <!-- TERCERA TARJETA: RESULTADOS -->
-        <div class="card" style="background-color: #1d1d24; border: 1px solid #2a2a36; padding: 18px; border-radius: 6px;" id="results-card">
-            <h4 style="margin: 0 0 12px 0; font-size: 12px; font-weight: 700; color: #c2c2d0; letter-spacing: 0.5px;">RESULTADOS</h4>
-            <div id="results-container" style="color: #616170; font-size: 11px; letter-spacing: 0.3px;">
+        <!-- RESULTADOS -->
+        <div class="card" style="padding: 22px 24px; border-radius: 12px;" id="results-card">
+            <h4 style="margin: 0 0 16px 0; padding-bottom: 14px; border-bottom: 1px solid #3a3d43; font-size: 15px; font-weight: 700; color: #d0d0dc; letter-spacing: 0.4px; text-transform: uppercase;">PLANO DE BARRAS OPTIMIZADO</h4>
+            <div id="results-container" style="color: #6f6f82; font-size: 11px; letter-spacing: 0.3px;">
                 AGREGUE PIEZAS Y PRESIONE "CALCULAR OPTIMIZACIÓN" PARA GENERAR EL PLANO DE BARRAS.
             </div>
         </div>
-
     </div>
 
-    <!-- VENTANA MODAL / TABLA TIPO EXCEL -->
-    <div id="excel-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center;">
-        <div style="background-color: #1d1d24; border: 1px solid #383846; width: 96%; max-width: 98vw; height: 88vh; border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-            
-            <div style="background-color: #141419; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #282833;">
-                <span style="font-size: 12px; font-weight: bold; color: #ffffff; letter-spacing: 0.5px;">BASE DE DATOS TIPO EXCEL - GESTIÓN MANUAL</span>
-                <div style="display: flex; gap: 10px;">
-                    <button id="btn-excel-add-row" class="btn-app" style="background-color: #b35500; color: #fff; height: 28px; font-size: 10px !important;">+ AGREGAR FILA</button>
-                    <button id="btn-close-excel-modal" class="btn-app" style="background-color: #2e2e3a; color: #fff; height: 28px; font-size: 10px !important;">CERRAR</button>
+<script>
+// =========================================================
+// DATAWAVES - OPTIMIZADOR LINEAL (barras / caños)
+// =========================================================
+
+const SUPABASE_URL = 'https://sksanvauywgjxmxujicl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_2fuRdNLrO24nN5HA6e8lmw_v6IYVleX';
+
+const supabaseClient = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+function requireDb() {
+    if (!supabaseClient) {
+        alert('SIN CONEXIÓN CON LA BASE DE DATOS (NO SE PUDO CARGAR SUPABASE).');
+        return false;
+    }
+    return true;
+}
+
+const PROJECTS_TABLE = 'projects';
+const CATALOG_TABLE = 'excel_database';          // listado de perfiles (codigo, descripcion, categoria, largo)
+const CATALOG_LOCAL_KEY = 'datawaves_excel_db';  // respaldo si la tabla no responde
+const ADMIN_PASSWORD = 'datawaves';              // se acepta en mayúsculas o minúsculas
+const DEFAULT_BAR = 6000;
+
+// ---------------- ESTADO ----------------
+let partsList = [];
+let inputRows = [{ name: '', length: '', qty: '' }];
+let editingIndex = null;
+let editingTempRow = null;
+let partColorsMap = {};
+let currentLoadedId = null;
+let isColorBlindMode = false;
+let lastResult = null;                 // último cálculo (para redibujar sin recalcular)
+let lastSelectedValue = '';
+
+let profileCatalog = [];               // [{ id, codigo, descripcion, categoria, largo }]
+let catalogMode = 'loading';           // 'supabase' | 'local'
+let memoryCatalog = [];
+let isAdmin = false;
+let currentProfile = { codigo: '', descripcion: '', categoria: '' };
+
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+let toastTimer = null;
+function toast(msg, ms = 2600) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.style.display = 'none'; }, ms);
+}
+
+function fmt(n) {
+    const v = Math.round(Number(n) * 10) / 10;
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
+function getBarLength() { return parseFloat(document.getElementById('bar-length').value) || DEFAULT_BAR; }
+function getBladeWidth() { return parseFloat(document.getElementById('blade-width').value) || 0; }
+
+// =========================================================
+// DATOS DE ORDEN (OF / DESCRIPCIÓN / CLIENTE / OBRA) + PERFIL
+// =========================================================
+
+function getOrderData() {
+    return {
+        of: (document.getElementById('doc-of').value || '').trim(),
+        descripcion: (document.getElementById('doc-descripcion').value || '').trim(),
+        cliente: (document.getElementById('doc-cliente').value || '').trim(),
+        obra: (document.getElementById('doc-obra').value || '').trim(),
+        excelCodigo: currentProfile.codigo || '',
+        excelDescripcion: currentProfile.descripcion || '',
+        excelCategoria: currentProfile.categoria || ''
+    };
+}
+
+function setProfile(p) {
+    currentProfile = {
+        codigo: String(p?.codigo || '').trim(),
+        descripcion: String(p?.descripcion || '').trim(),
+        categoria: String(p?.categoria || '').trim()
+    };
+    document.getElementById('profile-categoria').value = currentProfile.categoria;
+    renderProfileSelect();
+}
+
+function clearOrderDataFields() {
+    ['doc-of', 'doc-descripcion', 'doc-cliente', 'doc-obra'].forEach(id => { document.getElementById(id).value = ''; });
+    setProfile(null);
+    document.getElementById('bar-length').value = String(DEFAULT_BAR);
+    document.getElementById('blade-width').value = '0';
+}
+
+function setOrderDataFields(orderData) {
+    if (!orderData) { clearOrderDataFields(); return; }
+    document.getElementById('doc-of').value = orderData.of || '';
+    document.getElementById('doc-descripcion').value = orderData.descripcion || '';
+    document.getElementById('doc-cliente').value = orderData.cliente || '';
+    document.getElementById('doc-obra').value = orderData.obra || '';
+    setProfile({ codigo: orderData.excelCodigo, descripcion: orderData.excelDescripcion, categoria: orderData.excelCategoria });
+}
+
+/**
+ * Nombre del registro con el prefijo "OF <número o texto> - " una sola vez.
+ * Quita prefijos de OF repetidos ("OF 123 - OF 123 - ...").
+ */
+function formatDocNameWithOF(baseName, ofVal) {
+    const of = (ofVal || '').trim();
+    const escOf = of.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const prefix = of
+        ? new RegExp(`^(?:OF\\s+(?:\\d+|${escOf})\\s*-\\s*)+`, 'i')
+        : /^(?:OF\s+\d+\s*-\s*)+/i;
+    const cleanName = (baseName || '').trim().replace(prefix, '').trim();
+    if (of) return `OF ${of} - ${cleanName}`;
+    return cleanName;
+}
+
+(function initOrderPaste() {
+    // La casilla OF recibe el pegado de los datos de la orden ("ID: ... | OF: ... | DESCRIPCIÓN: ... | CLIENTE: ... | OBRA: ...")
+    const inputOf = document.getElementById('doc-of');
+    const inputDesc = document.getElementById('doc-descripcion');
+    const inputCliente = document.getElementById('doc-cliente');
+    const inputObra = document.getElementById('doc-obra');
+    const field = (txt, key) => {
+        const m = txt.match(new RegExp(`(?:^|[|\\s])${key}\\s*:\\s*([^|]+)`, 'i'));
+        return m ? m[1].split('|')[0].trim() : null;
+    };
+
+    inputOf.addEventListener('input', function () {
+        if (this.value.trim() === '') { inputDesc.value = ''; inputCliente.value = ''; inputObra.value = ''; }
+    });
+
+    inputOf.addEventListener('paste', function (e) {
+        const txt = (e.clipboardData || window.clipboardData).getData('text').trim();
+        const of = field(txt, 'OF');
+        const desc = field(txt, 'DESCRIPCI[OÓ]N');
+        const cli = field(txt, 'CLIENTE');
+        const obra = field(txt, 'OBRA');
+        if (of === null && desc === null && cli === null && obra === null) return;   // texto simple: se pega normal como OF
+        e.preventDefault();
+        if (of !== null) inputOf.value = of;
+        inputDesc.value = desc !== null ? desc : '';
+        inputCliente.value = cli !== null ? cli : '';
+        inputObra.value = obra !== null ? obra.replace(/^[\d\s-]+/, '').trim() : '';
+        updateButtonStates();
+    });
+})();
+
+function updateButtonStates() {
+    const projectName = document.getElementById('project-name').value.trim();
+    const select = document.getElementById('saved-projects-select');
+    const valid = projectName.length > 0 && partsList.length > 0;
+    document.getElementById('btn-save-project').disabled = !valid;
+    document.getElementById('btn-update-project').disabled = !(currentLoadedId && valid);
+    const hasSel = !!(select && select.value !== '');
+    document.getElementById('btn-delete-project').disabled = !hasSel;
+    document.getElementById('btn-export-project').disabled = !hasSel;
+}
+
+function sortPartsList() {
+    partsList.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+}
+
+document.getElementById('project-name').addEventListener('input', updateButtonStates);
+
+// =========================================================
+// CANDADOS DE LARGO Y HOJA
+// =========================================================
+
+function toggleLockField(inputId, btnId) {
+    const input = document.getElementById(inputId);
+    const btn = document.getElementById(btnId);
+    const locked = input.hasAttribute('disabled');
+    input.toggleAttribute('disabled', !locked);
+    input.toggleAttribute('readonly', !locked);
+    input.classList.toggle('field-locked', !locked);
+    btn.classList.toggle('unlocked', locked);
+    if (locked) { input.focus(); input.select(); }
+}
+document.getElementById('btn-unlock-bar').addEventListener('click', () => toggleLockField('bar-length', 'btn-unlock-bar'));
+document.getElementById('btn-unlock-blade').addEventListener('click', () => toggleLockField('blade-width', 'btn-unlock-blade'));
+document.getElementById('bar-length').addEventListener('input', renderProfileSelect);
+
+// =========================================================
+// PROYECTOS EN SUPABASE
+// =========================================================
+
+async function populateSavedProjectsDropdown(keepSelected = true) {
+    const select = document.getElementById('saved-projects-select');
+    if (!supabaseClient) return;
+    const previousValue = select.value;
+    const { data, error } = await supabaseClient.from(PROJECTS_TABLE).select('doc_name').order('updated_at', { ascending: false });
+    if (error) { console.error('Error al cargar proyectos de Supabase:', error); return; }
+
+    select.innerHTML = '<option value="">-- SELECCIONAR --</option>' +
+        (data || []).map(r => `<option value="${esc(r.doc_name)}">${esc(String(r.doc_name).toUpperCase())}</option>`).join('');
+
+    if (keepSelected && previousValue) select.value = previousValue;
+    else if (currentLoadedId) select.value = currentLoadedId;
+    updateButtonStates();
+}
+
+function initRealtimeSync() {
+    if (!supabaseClient) return;
+    supabaseClient
+        .channel('public:projects')
+        .on('postgres_changes', { event: '*', schema: 'public', table: PROJECTS_TABLE }, () => populateSavedProjectsDropdown(true))
+        .subscribe();
+}
+
+document.getElementById('btn-colorblind-mode').addEventListener('click', () => {
+    isColorBlindMode = !isColorBlindMode;
+    document.getElementById('btn-colorblind-mode').classList.toggle('active-mode', isColorBlindMode);
+    if (lastResult) renderResults();
+});
+
+document.getElementById('saved-projects-select').addEventListener('change', async function () {
+    const selectedDoc = this.value;
+    const hasProgress = document.getElementById('project-name').value.trim().length > 0 || partsList.length > 0;
+
+    if (selectedDoc === '') {
+        if (hasProgress && !window.confirm('¿ESTÁS SEGURO DE CREAR UN NUEVO PROYECTO? SE PERDERÁ EL PROGRESO NO GUARDADO.')) {
+            this.value = lastSelectedValue;
+            return;
+        }
+        executeNewProjectReset();
+        lastSelectedValue = '';
+        return;
+    }
+
+    if (hasProgress && !window.confirm('¿ESTÁS SEGURO DE CARGAR UN REGISTRO EXISTENTE? PERDERÁS EL PROGRESO ACTUAL.')) {
+        this.value = lastSelectedValue;
+        return;
+    }
+
+    lastSelectedValue = selectedDoc;
+    await loadProjectData(selectedDoc);
+});
+
+function applyProjectToScreen(p) {
+    // p: { docName, barLength, bladeWidth, partsList, orderData }
+    currentLoadedId = p.docName;
+    document.getElementById('project-name').value = p.docName;
+    setOrderDataFields(p.orderData || {});
+    document.getElementById('bar-length').value = p.barLength || DEFAULT_BAR;
+    document.getElementById('blade-width').value = p.bladeWidth != null ? p.bladeWidth : 0;
+    renderProfileSelect();
+
+    partsList = JSON.parse(JSON.stringify(p.partsList || [])).map(x => ({
+        name: String(x.name || ''), length: parseFloat(x.length) || 0, qty: parseInt(x.qty, 10) || 0
+    }));
+    sortPartsList();
+    editingIndex = null;
+    editingTempRow = null;
+    inputRows = [{ name: '', length: '', qty: '' }];
+
+    renderInputRows();
+    renderPartsTable();
+    updateButtonStates();
+    if (partsList.length) runOptimizer(true); else clearResults();
+}
+
+async function loadProjectData(selectedDoc) {
+    if (!requireDb()) return;
+    const { data, error } = await supabaseClient.from(PROJECTS_TABLE).select('*').eq('doc_name', selectedDoc).single();
+    if (error || !data) { alert('NO SE PUDO OBTENER EL DOCUMENTO DESDE LA NUBE.'); return; }
+    applyProjectToScreen({
+        docName: data.doc_name, barLength: data.bar_length, bladeWidth: data.blade_width,
+        partsList: data.parts_list, orderData: data.order_data
+    });
+}
+
+function clearResults() {
+    lastResult = null;
+    document.getElementById('results-container').innerHTML = 'AGREGUE PIEZAS Y PRESIONE "CALCULAR OPTIMIZACIÓN" PARA GENERAR EL PLANO DE BARRAS.';
+}
+
+function executeNewProjectReset() {
+    currentLoadedId = null;
+    document.getElementById('project-name').value = '';
+    document.getElementById('saved-projects-select').value = '';
+    inputRows = [{ name: '', length: '', qty: '' }];
+    editingIndex = null;
+    editingTempRow = null;
+    clearOrderDataFields();
+    partsList = [];
+    renderInputRows();
+    renderPartsTable();
+    updateButtonStates();
+    clearResults();
+}
+
+function buildProjectRow(docName) {
+    return {
+        doc_name: docName,
+        bar_length: getBarLength(),
+        blade_width: getBladeWidth(),
+        parts_list: partsList,
+        order_data: getOrderData(),
+        updated_at: new Date().toISOString()
+    };
+}
+
+document.getElementById('btn-save-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const docName = formatDocNameWithOF(document.getElementById('project-name').value, document.getElementById('doc-of').value).toUpperCase();
+
+    if (!docName || partsList.length === 0) {
+        alert('DEBE INGRESAR UN NOMBRE DE PROYECTO Y AL MENOS UNA PIEZA PARA REGISTRAR.');
+        return;
+    }
+    document.getElementById('project-name').value = docName;
+
+    const { data: existing, error: exErr } = await supabaseClient.from(PROJECTS_TABLE).select('doc_name').eq('doc_name', docName).maybeSingle();
+    if (exErr) { alert('ERROR AL CONSULTAR LA NUBE: ' + exErr.message); return; }
+    if (existing) { alert('YA EXISTE UN REGISTRO CON ESTE NOMBRE EN LA NUBE.'); return; }
+
+    const { error } = await supabaseClient.from(PROJECTS_TABLE).insert([buildProjectRow(docName)]);
+    if (error) { alert('ERROR AL GUARDAR EN LA NUBE: ' + error.message); return; }
+
+    currentLoadedId = docName;
+    await populateSavedProjectsDropdown(false);
+    document.getElementById('saved-projects-select').value = docName;
+    lastSelectedValue = docName;
+    updateButtonStates();
+    toast(`EL REGISTRO "${docName}" FUE GUARDADO EN LA NUBE.`, 3200);
+});
+
+document.getElementById('btn-update-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const docName = formatDocNameWithOF(document.getElementById('project-name').value, document.getElementById('doc-of').value).toUpperCase();
+
+    if (!docName || partsList.length === 0 || !currentLoadedId) {
+        alert('NO HAY UN REGISTRO CARGADO PARA ACTUALIZAR.');
+        return;
+    }
+    if (!window.confirm('¿ESTÁS SEGURO DE ACTUALIZAR ESTE REGISTRO EN LA NUBE?')) return;
+    document.getElementById('project-name').value = docName;
+
+    // Primero se guarda; recién después se borra el nombre anterior (si cambió), para no perder el registro ante un error
+    const { error } = await supabaseClient.from(PROJECTS_TABLE).upsert([buildProjectRow(docName)]);
+    if (error) { alert('ERROR AL ACTUALIZAR: ' + error.message); return; }
+    if (currentLoadedId !== docName) {
+        await supabaseClient.from(PROJECTS_TABLE).delete().eq('doc_name', currentLoadedId);
+    }
+
+    currentLoadedId = docName;
+    await populateSavedProjectsDropdown(false);
+    document.getElementById('saved-projects-select').value = docName;
+    lastSelectedValue = docName;
+    updateButtonStates();
+    toast(`EL REGISTRO "${docName}" FUE ACTUALIZADO.`, 3200);
+});
+
+document.getElementById('btn-delete-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const selectedDoc = document.getElementById('saved-projects-select').value;
+    if (!selectedDoc) { alert('SELECCIONE UN DOCUMENTO DE LA LISTA PARA ELIMINAR.'); return; }
+    if (!window.confirm(`¿ESTÁS SEGURO DE ELIMINAR EL REGISTRO "${selectedDoc}" DE LA NUBE PARA TODOS?`)) return;
+
+    const { error } = await supabaseClient.from(PROJECTS_TABLE).delete().eq('doc_name', selectedDoc);
+    if (error) { alert('ERROR AL ELIMINAR: ' + error.message); return; }
+
+    if (currentLoadedId === selectedDoc) {
+        executeNewProjectReset();
+        await populateSavedProjectsDropdown(false);
+    } else {
+        await populateSavedProjectsDropdown(false);
+        document.getElementById('saved-projects-select').value = '';
+        updateButtonStates();
+    }
+    lastSelectedValue = '';
+    toast(`EL REGISTRO "${selectedDoc}" FUE ELIMINADO.`, 3200);
+});
+
+// =========================================================
+// IMPORTACIÓN Y EXPORTACIÓN JSON
+// =========================================================
+
+document.getElementById('btn-export-project').addEventListener('click', async () => {
+    if (!requireDb()) return;
+    const selectedDoc = document.getElementById('saved-projects-select').value;
+    if (!selectedDoc) { alert('SELECCIONE UN REGISTRO PARA EXPORTAR.'); return; }
+
+    const { data, error } = await supabaseClient.from(PROJECTS_TABLE).select('*').eq('doc_name', selectedDoc).single();
+    if (error || !data) { alert('NO SE PUDO OBTENER EL REGISTRO.'); return; }
+
+    const exportObject = {
+        docName: data.doc_name, barLength: data.bar_length, bladeWidth: data.blade_width,
+        partsList: data.parts_list, orderData: data.order_data, updatedAt: data.updated_at
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(exportObject, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedDoc.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+});
+
+document.getElementById('btn-import-project').addEventListener('click', () => document.getElementById('import-file-input').click());
+
+document.getElementById('import-file-input').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (evt) {
+        try {
+            const project = JSON.parse(evt.target.result);
+            if (!project.docName || !Array.isArray(project.partsList)) {
+                alert('EL ARCHIVO SELECCIONADO NO TIENE UN FORMATO VÁLIDO.');
+                return;
+            }
+            if (!requireDb()) return;
+            const docName = String(project.docName).toUpperCase();
+            const { error } = await supabaseClient.from(PROJECTS_TABLE).upsert([{
+                doc_name: docName,
+                bar_length: project.barLength || DEFAULT_BAR,
+                blade_width: project.bladeWidth || 0,
+                parts_list: project.partsList,
+                order_data: project.orderData || {},
+                updated_at: new Date().toISOString()
+            }]);
+            if (error) { alert('ERROR AL SUBIR A LA NUBE: ' + error.message); return; }
+
+            await populateSavedProjectsDropdown(false);
+            document.getElementById('saved-projects-select').value = docName;
+            lastSelectedValue = docName;
+            updateButtonStates();
+
+            if (window.confirm(`REGISTRO "${docName}" IMPORTADO CON ÉXITO.\n¿DESEAS CARGARLO EN PANTALLA AHORA?`)) {
+                applyProjectToScreen({ ...project, docName });
+            }
+        } catch (err) {
+            alert('ERROR AL LEER EL ARCHIVO JSON: ' + err.message);
+        } finally {
+            e.target.value = '';
+        }
+    };
+    reader.readAsText(file);
+});
+
+// =========================================================
+// FILAS DE CARGA (IZQUIERDA) Y TABLA DE PIEZAS (DERECHA)
+// =========================================================
+
+const ICON_PLUS = '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+const ICON_X = '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+const ICON_EDIT = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+
+function validatePart(name, length, qty) {
+    if (!name || isNaN(length) || length <= 0 || isNaN(qty) || qty <= 0) return 'COMPLETE PIEZA, LONGITUD Y CANTIDAD (MAYORES A CERO).';
+    if (length > getBarLength()) return `LA LONGITUD DE LA PIEZA (${fmt(length)} mm) NO PUEDE SER MAYOR QUE EL PERFIL (${fmt(getBarLength())} mm).`;
+    return null;
+}
+
+function renderInputRows() {
+    const container = document.getElementById('input-rows-container');
+    container.innerHTML = '';
+
+    if (editingIndex !== null && editingTempRow) {
+        const panel = document.createElement('div');
+        panel.className = 'edit-panel';
+        panel.innerHTML = `
+            <div class="input-row">
+                <div><label class="lbl">EDITANDO PIEZA</label><input type="text" class="form-control temp-name" value="${esc(editingTempRow.name)}" autocomplete="off"></div>
+                <div><label class="lbl">LONGITUD (mm)</label><input type="number" class="form-control temp-length" value="${editingTempRow.length !== '' ? editingTempRow.length : ''}" min="0"></div>
+                <div><label class="lbl">CANT.</label><input type="number" class="form-control temp-qty" value="${editingTempRow.qty !== '' ? editingTempRow.qty : ''}" min="0"></div>
+                <div class="row-actions">
+                    <button type="button" class="btn-add-box btn-temp-save" title="Guardar cambios">${ICON_CHECK}</button>
+                    <button type="button" class="btn-add-box neutral btn-temp-cancel" title="Cancelar edición">${ICON_X}</button>
                 </div>
-            </div>
+            </div>`;
+        container.appendChild(panel);
 
-            <div style="flex: 1; overflow: auto; padding: 15px; position: relative;">
-                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;" id="excel-editable-table">
-                    <thead>
-                        <tr style="background-color: #2d2c38; color: #a5a5b5;">
-                            <th id="th-codigo" style="padding: 8px; text-align: left; font-size: 10px; border: 1px solid #383846; position: relative; resize: horizontal; overflow: hidden;">CÓDIGO</th>
-                            <th id="th-descripcion" style="padding: 8px; text-align: left; font-size: 10px; border: 1px solid #383846; position: relative; resize: horizontal; overflow: hidden;">DESCRIPCIÓN</th>
-                            <th id="th-categoria" style="padding: 8px; text-align: left; font-size: 10px; border: 1px solid #383846; position: relative; resize: horizontal; overflow: hidden;">CATEGORÍA</th>
-                            <th id="th-largo" style="padding: 8px; text-align: left; font-size: 10px; border: 1px solid #383846; position: relative; resize: horizontal; overflow: hidden;">LARGO DEL PERFIL (mm)</th>
-                            <th style="padding: 8px; text-align: center; font-size: 10px; border: 1px solid #383846; width: 60px;">ACCIÓN</th>
-                        </tr>
-                    </thead>
-                    <tbody id="excel-table-body"></tbody>
-                </table>
-            </div>
+        panel.querySelector('.temp-name').addEventListener('input', e => { editingTempRow.name = e.target.value; });
+        panel.querySelector('.temp-length').addEventListener('input', e => { editingTempRow.length = e.target.value === '' ? '' : parseFloat(e.target.value); });
+        panel.querySelector('.temp-qty').addEventListener('input', e => { editingTempRow.qty = e.target.value === '' ? '' : parseInt(e.target.value, 10); });
 
-            <div style="background-color: #141419; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #282833;">
-                <span style="font-size: 10px; color: #71717a;">* Tip: Arrastra los bordes de los encabezados para ajustar el ancho y usa la esquina inferior de las celdas para copiar valores hacia abajo.</span>
-                <button id="btn-excel-save" class="btn-app" style="background-color: #28a745; color: #fff; height: 30px;">GUARDAR CAMBIOS</button>
-            </div>
+        const save = () => {
+            const name = (editingTempRow.name || '').trim();
+            const length = parseFloat(editingTempRow.length);
+            const qty = parseInt(editingTempRow.qty, 10);
+            const err = validatePart(name, length, qty);
+            if (err) { toast(err, 3500); return; }
+            partsList[editingIndex] = { name, length, qty };
+            sortPartsList();
+            editingIndex = null;
+            editingTempRow = null;
+            renderInputRows();
+            renderPartsTable();
+            updateButtonStates();
+        };
+        panel.querySelector('.btn-temp-save').addEventListener('click', save);
+        panel.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') save(); }));
+        panel.querySelector('.btn-temp-cancel').addEventListener('click', () => {
+            editingIndex = null;
+            editingTempRow = null;
+            renderInputRows();
+            renderPartsTable();
+        });
+    }
 
+    if (inputRows.length === 0) inputRows.push({ name: '', length: '', qty: '' });
+
+    inputRows.forEach((row, index) => {
+        const showLbl = index === 0 && editingIndex === null;
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'input-row';
+        rowDiv.innerHTML = `
+            <div>${showLbl ? '<label class="lbl">PIEZA</label>' : ''}<input type="text" class="form-control r-name" data-index="${index}" value="${esc(row.name)}" placeholder="Ej: P1" autocomplete="off"></div>
+            <div>${showLbl ? '<label class="lbl">LONGITUD (mm)</label>' : ''}<input type="number" class="form-control r-length" data-index="${index}" value="${row.length !== '' ? row.length : ''}" min="0"></div>
+            <div>${showLbl ? '<label class="lbl">CANT.</label>' : ''}<input type="number" class="form-control r-qty" data-index="${index}" value="${row.qty !== '' ? row.qty : ''}" min="0"></div>
+            <div class="row-actions">
+                <button type="button" class="btn-add-box btn-row-action" data-index="${index}" title="Agregar a la tabla">${ICON_PLUS}</button>
+                <button type="button" class="btn-add-box neutral btn-row-delete" data-index="${index}" title="Quitar fila">${ICON_X}</button>
+            </div>`;
+        container.appendChild(rowDiv);
+    });
+
+    container.querySelectorAll('.r-name').forEach(el => el.addEventListener('input', e => { inputRows[e.target.dataset.index].name = e.target.value; }));
+    container.querySelectorAll('.r-length').forEach(el => el.addEventListener('input', e => { inputRows[e.target.dataset.index].length = e.target.value === '' ? '' : parseFloat(e.target.value); }));
+    container.querySelectorAll('.r-qty').forEach(el => el.addEventListener('input', e => { inputRows[e.target.dataset.index].qty = e.target.value === '' ? '' : parseInt(e.target.value, 10); }));
+    container.querySelectorAll('.r-name, .r-length, .r-qty').forEach(el => el.addEventListener('keydown', e => {
+        if (e.key === 'Enter') addInputRow(parseInt(e.target.dataset.index, 10));
+    }));
+    container.querySelectorAll('.btn-row-action').forEach(btn => btn.addEventListener('click', () => addInputRow(parseInt(btn.dataset.index, 10))));
+    container.querySelectorAll('.btn-row-delete').forEach(btn => btn.addEventListener('click', () => {
+        inputRows.splice(parseInt(btn.dataset.index, 10), 1);
+        if (inputRows.length === 0) inputRows.push({ name: '', length: '', qty: '' });
+        renderInputRows();
+    }));
+}
+
+function addInputRow(idx) {
+    const row = inputRows[idx];
+    if (!row) return;
+    const name = (row.name || '').trim();
+    const length = parseFloat(row.length);
+    const qty = parseInt(row.qty, 10);
+    const err = validatePart(name, length, qty);
+    if (err) { toast(err, 3500); return; }
+
+    partsList.push({ name, length, qty });
+    sortPartsList();
+    inputRows.splice(idx, 1);
+    if (inputRows.length === 0) inputRows.push({ name: '', length: '', qty: '' });
+    renderInputRows();
+    renderPartsTable();
+    updateButtonStates();
+    const first = document.querySelector('#input-rows-container .r-name');
+    if (first) first.focus();
+}
+
+document.getElementById('btn-add-row').addEventListener('click', () => {
+    inputRows.push({ name: '', length: '', qty: '' });
+    renderInputRows();
+    const names = document.querySelectorAll('#input-rows-container .r-name');
+    if (names.length) names[names.length - 1].focus();
+});
+
+function renderPartsTable() {
+    const tbody = document.getElementById('parts-table-body');
+    tbody.innerHTML = '';
+
+    if (partsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #666679; padding: 14px; font-size: 11px;">NO HAY PIEZAS AGREGADAS.</td></tr>`;
+        return;
+    }
+
+    partsList.forEach((part, index) => {
+        const tr = document.createElement('tr');
+        const isEditing = index === editingIndex;
+        if (isEditing) tr.className = 'part-row-editing';
+        const rowStyle = isEditing ? 'color: #ffffff; font-weight: bold;' : 'color: #c2c2d0;';
+        tr.innerHTML = `
+            <td style="padding: 11px 12px; font-size: 12px;"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px;background:${getPartColor(part.name)};"></span><span style="${rowStyle}">${esc(part.name.toUpperCase())}</span></td>
+            <td style="padding: 11px 12px; font-size: 12px;"><span style="${rowStyle}">${fmt(part.length)} mm</span></td>
+            <td style="padding: 11px 12px; font-size: 12px; text-align: center;"><span style="${rowStyle}">${part.qty}</span></td>
+            <td style="padding: 7px 12px; text-align: center;">
+                <div style="display: inline-flex; gap: 6px; justify-content: center; align-items: center;">
+                    <button class="icon-btn btn-action-edit" data-index="${index}" title="${isEditing ? 'Cancelar' : 'Editar'}">${ICON_EDIT}</button>
+                    <button class="icon-btn icon-btn-neutral btn-action-delete" data-index="${index}" title="Eliminar">${ICON_X}</button>
+                </div>
+            </td>`;
+        tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('.btn-action-edit').forEach(btn => btn.addEventListener('click', () => editPart(parseInt(btn.dataset.index, 10))));
+    tbody.querySelectorAll('.btn-action-delete').forEach(btn => btn.addEventListener('click', () => confirmRemovePart(parseInt(btn.dataset.index, 10))));
+}
+
+function editPart(index) {
+    if (editingIndex === index) {
+        editingIndex = null;
+        editingTempRow = null;
+    } else {
+        const part = partsList[index];
+        editingTempRow = { name: part.name, length: part.length, qty: part.qty };
+        editingIndex = index;
+    }
+    renderInputRows();
+    renderPartsTable();
+    const t = document.querySelector('.edit-panel .temp-name');
+    if (t) t.focus();
+}
+
+function confirmRemovePart(index) {
+    const part = partsList[index];
+    if (!window.confirm(`¿ESTÁS SEGURO DE ELIMINAR LA PIEZA "${part.name.toUpperCase()}"?`)) return;
+    partsList.splice(index, 1);
+    if (editingIndex === index) { editingIndex = null; editingTempRow = null; }
+    else if (editingIndex !== null && editingIndex > index) editingIndex--;
+    renderInputRows();
+    renderPartsTable();
+    updateButtonStates();
+}
+
+function getPartColor(name) {
+    if (!partColorsMap[name]) {
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        const hue = Math.abs(hash * 137) % 360;
+        partColorsMap[name] = {
+            normal: `hsl(${hue}, 45%, 48%)`,
+            colorblind: `hsl(${(hue * 3) % 360}, 90%, 45%)`
+        };
+    }
+    return isColorBlindMode ? partColorsMap[name].colorblind : partColorsMap[name].normal;
+}
+
+/** Impresión en blanco y negro: cada pieza con su propio tono de gris. */
+function printGrayMap(names) {
+    const map = {};
+    const hi = 94, lo = 58;
+    names.forEach((n, i) => {
+        const L = names.length === 1 ? 85 : hi - (hi - lo) * (i / (names.length - 1));
+        map[n] = `hsl(0, 0%, ${L.toFixed(1)}%)`;
+    });
+    return map;
+}
+
+// =========================================================
+// OPTIMIZACIÓN DE BARRAS (primer ajuste decreciente)
+// =========================================================
+
+document.getElementById('btn-optimize').addEventListener('click', () => runOptimizer(false));
+
+function runOptimizer(silent) {
+    const barLength = getBarLength();
+    const bladeWidth = getBladeWidth();
+
+    if (partsList.length === 0) {
+        if (!silent) toast('DEBE AGREGAR AL MENOS UNA PIEZA A LA TABLA PARA OPTIMIZAR.', 3000);
+        return;
+    }
+    const tooLong = partsList.filter(p => parseFloat(p.length) > barLength);
+    if (tooLong.length) {
+        const msg = `${tooLong.map(p => p.name.toUpperCase()).join(', ')} NO ENTRA(N) EN EL PERFIL DE ${fmt(barLength)} mm. CORRIJA LA LONGITUD O EL LARGO DEL PERFIL.`;
+        if (silent) toast(msg, 5000); else alert(msg);
+        clearResults();
+        return;
+    }
+
+    const expanded = [];
+    partsList.forEach(p => { for (let i = 0; i < p.qty; i++) expanded.push({ name: p.name, length: parseFloat(p.length) }); });
+    expanded.sort((a, b) => b.length - a.length);
+
+    const bars = [];
+    expanded.forEach(part => {
+        for (const bar of bars) {
+            const required = part.length + (bar.cuts.length > 0 ? bladeWidth : 0);
+            if (bar.remaining >= required - 1e-9) {
+                bar.cuts.push(part);
+                bar.remaining -= required;
+                return;
+            }
+        }
+        bars.push({ remaining: barLength - part.length, cuts: [part] });
+    });
+
+    const grouped = {};
+    bars.forEach(bar => {
+        const sig = bar.cuts.map(c => `${c.name}:${c.length}`).join('|');
+        if (!grouped[sig]) grouped[sig] = { cuts: bar.cuts, remaining: bar.remaining, count: 0 };
+        grouped[sig].count++;
+    });
+
+    lastResult = {
+        projectName: document.getElementById('project-name').value.trim() || 'PROYECTO SIN NOMBRE',
+        barLength, bladeWidth,
+        groups: Object.values(grouped),
+        totalBars: bars.length,
+        parts: partsList.map(p => ({ ...p }))
+    };
+    renderResults();
+}
+
+function renderResults() {
+    const r = lastResult;
+    const container = document.getElementById('results-container');
+    if (!r) { clearResults(); return; }
+
+    const profileString = [currentProfile.codigo, currentProfile.descripcion].filter(Boolean).join(' - ').toUpperCase();
+    const projectName = document.getElementById('project-name').value.trim() || r.projectName;
+    const totalPieces = r.parts.reduce((s, p) => s + p.qty, 0);
+    const totalLen = r.parts.reduce((s, p) => s + p.qty * p.length, 0);
+    const totalStock = r.totalBars * r.barLength;
+    const totalWaste = r.groups.reduce((s, g) => s + g.count * g.remaining, 0);
+    const globalEff = totalStock ? (totalLen / totalStock) * 100 : 0;
+    const grays = printGrayMap(r.parts.map(p => p.name));
+    const od = getOrderData();
+    const orderLine = [od.of && `OF ${od.of}`, od.cliente, od.obra].filter(Boolean).join(' · ').toUpperCase();
+
+    let html = `
+        <div class="results-head" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="font-size: 11px; display: flex; flex-direction: column; gap: 4px;">
+                <span>PROYECTO: <strong style="color:#d0d0dc;">${esc(projectName.toUpperCase())}</strong></span>
+                ${orderLine ? `<span style="color:#a9a9b9;">${esc(orderLine)}</span>` : ''}
+                ${profileString ? `<span>PERFIL: <strong style="color: var(--dw-accent-light);">${esc(profileString)}</strong>${currentProfile.categoria ? ` <span style="color:#8f8fa1;">· ${esc(currentProfile.categoria.toUpperCase())}</span>` : ''}</span>` : ''}
+            </div>
+            <button id="btn-print-report" class="btn-app btn-accent">IMPRIMIR REPORTE (A4)</button>
         </div>
-    </div>
 
-    <script src="optimizer.js"></script>
+        <div class="stat-grid">
+            <div class="stat"><div class="k">BARRAS TOTALES</div><div class="v acc">${r.totalBars}</div></div>
+            <div class="stat"><div class="k">LARGO DEL PERFIL</div><div class="v">${fmt(r.barLength)} mm</div></div>
+            <div class="stat"><div class="k">HOJA</div><div class="v">${fmt(r.bladeWidth)} mm</div></div>
+            <div class="stat"><div class="k">PIEZAS</div><div class="v">${totalPieces}</div></div>
+            <div class="stat"><div class="k">SOBRANTE TOTAL</div><div class="v">${fmt(totalWaste)} mm</div></div>
+            <div class="stat"><div class="k">EFICIENCIA GLOBAL</div><div class="v acc">${globalEff.toFixed(1)}%</div></div>
+        </div>
 
-    <script>
-        const inputId = document.getElementById('doc-id');
-        const inputOf = document.getElementById('doc-of');
-        const inputDesc = document.getElementById('doc-descripcion');
-        const inputCliente = document.getElementById('doc-cliente');
-        const inputObra = document.getElementById('doc-obra');
+        <div class="print-parts" style="margin-bottom: 18px;">
+            <table class="prog-table" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px;">
+                <thead>
+                    <tr style="color: #c2c2d0;">
+                        <th style="padding: 9px 10px; text-align: left;">LISTA DE PIEZAS</th>
+                        <th style="padding: 9px 10px; text-align: right;">LONGITUD</th>
+                        <th style="padding: 9px 10px; text-align: center;">CANTIDAD</th>
+                        <th style="padding: 9px 10px; text-align: right;">TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${r.parts.map(p => `
+                        <tr>
+                            <td style="padding: 8px 10px; font-weight: bold; color: #d0d0dc;"><span class="no-print" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px;background:${getPartColor(p.name)};"></span>${esc(p.name.toUpperCase())}</td>
+                            <td style="padding: 8px 10px; text-align: right;">${fmt(p.length)} mm</td>
+                            <td style="padding: 8px 10px; text-align: center;">${p.qty}</td>
+                            <td style="padding: 8px 10px; text-align: right;">${fmt(p.length * p.qty)} mm</td>
+                        </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
 
-        function limpiarCamposDependientes() {
-            if (inputOf) inputOf.value = '';
-            if (inputDesc) inputDesc.value = '';
-            if (inputCliente) inputCliente.value = '';
-            if (inputObra) inputObra.value = '';
+    r.groups.forEach((group, idx) => {
+        const used = r.barLength - group.remaining;
+        const eff = (group.cuts.reduce((s, c) => s + c.length, 0) / r.barLength) * 100;
+        html += `
+            <div class="program-card">
+                <div class="bar-head">
+                    <div class="bar-title">BARRA ${idx + 1} <span class="acc">· CANT ${group.count}</span>${group.count > 1 ? ` <span style="color:#8f8fa1;font-weight:600;">(${group.count} BARRAS IGUALES)</span>` : ''}</div>
+                    <span class="eff-pill"><span class="k">EFICIENCIA:</span><strong>${eff.toFixed(1)}%</strong></span>
+                </div>
+                <div class="bar-track">
+                    ${group.cuts.map(cut => `
+                        <div class="cut-block${isColorBlindMode ? ' cb-pattern' : ''}" title="${esc(cut.name.toUpperCase())}: ${fmt(cut.length)} mm"
+                             style="width: ${(cut.length / r.barLength) * 100}%; background-color: ${getPartColor(cut.name)}; --pf: ${grays[cut.name] || '#e6e6e6'};">
+                            <strong>${esc(cut.name.toUpperCase())}</strong><span>${fmt(cut.length)}</span>
+                        </div>`).join('')}
+                    ${group.remaining > 0.05 ? `<div class="waste-block" title="Sobrante: ${fmt(group.remaining)} mm">${(group.remaining / r.barLength) > 0.06 ? fmt(group.remaining) : ''}</div>` : ''}
+                </div>
+                <div class="bar-info">
+                    <span>CORTES: <b>${group.cuts.length}</b></span>
+                    <span>UTILIZADO: <b>${fmt(used)} mm</b></span>
+                    <span>SOBRANTE: <b>${fmt(group.remaining)} mm</b></span>
+                </div>
+            </div>`;
+    });
+
+    container.innerHTML = html;
+    document.getElementById('btn-print-report').addEventListener('click', () => window.print());
+}
+
+// =========================================================
+// LISTADO DE PERFILES (admin)
+// Tabla Supabase "excel_database" (codigo, descripcion, categoria, largo).
+// Si la tabla no responde, el listado se guarda solo en este navegador.
+// =========================================================
+
+function normalizeCatalogItem(r) {
+    return {
+        id: r.id ?? null,
+        codigo: String(r.codigo || '').trim(),
+        descripcion: String(r.descripcion || '').trim(),
+        categoria: String(r.categoria || '').trim(),
+        largo: Number(r.largo) || 0
+    };
+}
+
+function sortCatalog(list) {
+    return list.sort((a, b) => a.codigo.localeCompare(b.codigo, 'es', { numeric: true, sensitivity: 'base' }));
+}
+
+async function loadProfileCatalog() {
+    if (supabaseClient) {
+        const { data, error } = await supabaseClient.from(CATALOG_TABLE).select('*');
+        if (!error) {
+            catalogMode = 'supabase';
+            profileCatalog = sortCatalog((data || []).map(normalizeCatalogItem).filter(it => it.codigo || it.descripcion));
+            renderProfileSelect();
+            return;
         }
+        console.warn('[Listado perfiles] Supabase:', error.message);
+    }
+    catalogMode = 'local';
+    try { profileCatalog = sortCatalog((JSON.parse(localStorage.getItem(CATALOG_LOCAL_KEY) || '[]')).map(normalizeCatalogItem).filter(it => it.codigo || it.descripcion)); }
+    catch (_) { profileCatalog = sortCatalog([...memoryCatalog]); }
+    renderProfileSelect();
+}
 
-        if (inputId) {
-            inputId.addEventListener('input', function() {
-                if (this.value.trim() === '') {
-                    limpiarCamposDependientes();
-                } else if (!this.value.startsWith('ID:') && !/^\d*$/.test(this.value)) {
-                    this.value = this.value.replace(/[^\d]/g, '');
-                }
-            });
+function findProfile(code) {
+    const k = String(code || '').trim().toLowerCase();
+    return k ? profileCatalog.find(it => it.codigo.toLowerCase() === k) || null : null;
+}
 
-            inputId.addEventListener('paste', function(e) {
-                e.preventDefault();
-                const textoPegado = (e.clipboardData || window.clipboardData).getData('text').trim();
+/** Desplegable del perfil: muestra código y descripción. */
+function renderProfileSelect() {
+    const sel = document.getElementById('profile-select');
+    const code = currentProfile.codigo;
+    const item = findProfile(code);
+    let html = `<option value="">${profileCatalog.length ? '— ELEGIR DEL LISTADO —' : '— LISTADO VACÍO (CARGAR DESDE ADMIN) —'}</option>`;
+    if (code && !item) html += `<option value="${esc(code)}">${esc([code, currentProfile.descripcion].filter(Boolean).join(' - '))} (ya no está en el listado)</option>`;
+    html += profileCatalog.map(it => `<option value="${esc(it.codigo)}">${esc(it.codigo)} - ${esc(it.descripcion)} · ${fmt(it.largo)} mm</option>`).join('');
+    sel.innerHTML = html;
+    sel.value = item ? item.codigo : code;
+    const bar = getBarLength();
+    sel.title = item && item.largo && item.largo !== bar
+        ? `Largo modificado: ${fmt(bar)} mm (listado: ${fmt(item.largo)} mm)`
+        : 'Listado de perfiles (se edita desde el botón Admin)';
+}
 
-                const matchId = textoPegado.match(/ID\s*:\s*([^|]+)/i);
-                const matchOf = textoPegado.match(/OF\s*:\s*([^|]+)/i);
-                const matchCliente = textoPegado.match(/CLIENTE\s*:\s*([^|]+)/i);
-                const matchObra = textoPegado.match(/OBRA\s*:\s*([^|]+)/i);
-                const matchDesc = textoPegado.match(/DESCRIPCI[OÓ]N\s*:\s*([^|]+)/i);
+document.getElementById('profile-select').addEventListener('change', (e) => {
+    const item = findProfile(e.target.value);
+    if (!item) {
+        setProfile(null);
+        document.getElementById('bar-length').value = String(DEFAULT_BAR);
+        renderProfileSelect();
+        return;
+    }
+    setProfile(item);
+    if (item.largo > 0) document.getElementById('bar-length').value = item.largo;
+    renderProfileSelect();
+    const tooLong = partsList.filter(p => p.length > getBarLength());
+    if (tooLong.length) toast(`ATENCIÓN: ${tooLong.map(p => p.name.toUpperCase()).join(', ')} NO ENTRA(N) EN ${fmt(getBarLength())} mm.`, 5000);
+    else toast(`LARGO DEL LISTADO: ${fmt(getBarLength())} mm. PUEDE CAMBIARLO CON EL LÁPIZ PARA UN RECORTE.`, 3200);
+});
 
-                if (matchId || matchOf) {
-                    if (matchId) {
-                        let idLimpio = matchId[1].split('|')[0].trim();
-                        inputId.value = idLimpio.replace(/[^\d]/g, '');
-                    }
-                    if (matchOf && inputOf) inputOf.value = matchOf[1].split('|')[0].trim();
-                    if (matchCliente && inputCliente) inputCliente.value = matchCliente[1].split('|')[0].trim();
-                    if (matchDesc && inputDesc) inputDesc.value = matchDesc[1].split('|')[0].trim();
+// ---------------- ADMIN ----------------
 
-                    if (matchObra && inputObra) {
-                        let obraBruta = matchObra[1].split('|')[0].trim();
-                        inputObra.value = obraBruta.replace(/^[\d\s-]+/, '').trim();
-                    } else if (inputObra) {
-                        inputObra.value = '';
-                    }
-                } else if (/^\d+$/.test(textoPegado)) {
-                    inputId.value = textoPegado;
-                    limpiarCamposDependientes();
-                } else {
-                    inputId.value = textoPegado;
-                }
-            });
+function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function isModalOpen(id) { return document.getElementById(id).style.display === 'flex'; }
+
+function updateAdminButton() {
+    const btn = document.getElementById('btn-admin');
+    btn.classList.toggle('admin-on', isAdmin);
+    btn.title = isAdmin ? 'Admin activo · editar listado de perfiles' : 'Admin · listado de perfiles';
+    btn.innerHTML = isAdmin
+        ? '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>'
+        : '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+}
+
+document.getElementById('btn-admin').addEventListener('click', () => {
+    if (isAdmin) { openCatalogEditor(); return; }
+    document.getElementById('admin-password').value = '';
+    document.getElementById('admin-login-error').style.display = 'none';
+    openModal('admin-login-modal');
+    setTimeout(() => document.getElementById('admin-password').focus(), 30);
+});
+
+document.getElementById('btn-admin-login-cancel').addEventListener('click', () => closeModal('admin-login-modal'));
+
+document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pass = document.getElementById('admin-password').value.trim().toLowerCase();
+    if (pass !== ADMIN_PASSWORD) {
+        document.getElementById('admin-login-error').style.display = 'block';
+        return;
+    }
+    isAdmin = true;
+    updateAdminButton();
+    closeModal('admin-login-modal');
+    openCatalogEditor();
+});
+
+document.getElementById('btn-admin-logout').addEventListener('click', () => {
+    isAdmin = false;
+    updateAdminButton();
+    closeModal('catalog-modal');
+    toast('MODO ADMIN BLOQUEADO.');
+});
+
+// ---------------- EDITOR DEL LISTADO ----------------
+
+function catalogRowHtml(it) {
+    return `
+        <tr data-id="${it.id != null ? esc(it.id) : ''}">
+            <td><input type="text" class="form-control cat-codigo" value="${esc(it.codigo)}" placeholder="Código"></td>
+            <td><input type="text" class="form-control cat-desc" value="${esc(it.descripcion)}" placeholder="Descripción"></td>
+            <td><input type="text" class="form-control cat-cat" value="${esc(it.categoria)}" placeholder="Categoría"></td>
+            <td><input type="number" class="form-control cat-largo" value="${it.largo || ''}" min="1" placeholder="Largo"></td>
+            <td><button type="button" class="icon-btn icon-btn-neutral cat-del" title="Quitar fila">${ICON_X}</button></td>
+        </tr>`;
+}
+
+async function openCatalogEditor() {
+    await loadProfileCatalog();   // trae lo último guardado (puede haberlo cambiado otra persona)
+    const note = document.getElementById('catalog-mode-note');
+    if (catalogMode === 'local') {
+        note.style.display = 'block';
+        note.style.background = 'rgba(224, 160, 40, 0.12)';
+        note.style.border = '1px solid rgba(224, 160, 40, 0.5)';
+        note.style.color = '#f0c060';
+        note.textContent = `NO SE PUDO LEER LA TABLA "${CATALOG_TABLE}" EN SUPABASE: EL LISTADO SE GUARDA SOLO EN ESTE NAVEGADOR.`;
+    } else {
+        note.style.display = 'none';
+    }
+    const rows = profileCatalog.length ? profileCatalog : [{ id: null, codigo: '', descripcion: '', categoria: '', largo: '' }];
+    document.getElementById('catalog-rows').innerHTML = rows.map(catalogRowHtml).join('');
+    openModal('catalog-modal');
+}
+
+document.getElementById('btn-catalog-add').addEventListener('click', () => {
+    const tbody = document.getElementById('catalog-rows');
+    tbody.insertAdjacentHTML('beforeend', catalogRowHtml({ id: null, codigo: '', descripcion: '', categoria: '', largo: '' }));
+    tbody.lastElementChild.querySelector('.cat-codigo').focus();
+});
+
+document.getElementById('catalog-rows').addEventListener('click', (e) => {
+    const del = e.target.closest('.cat-del');
+    if (del) del.closest('tr').remove();
+});
+
+document.getElementById('btn-catalog-cancel').addEventListener('click', () => closeModal('catalog-modal'));
+
+document.getElementById('btn-catalog-save').addEventListener('click', async () => {
+    const list = [];
+    const seen = new Set();
+    let errors = 0;
+    document.querySelectorAll('#catalog-rows tr').forEach(tr => {
+        const get = c => tr.querySelector(c);
+        const it = normalizeCatalogItem({
+            id: tr.dataset.id || null,
+            codigo: get('.cat-codigo').value, descripcion: get('.cat-desc').value,
+            categoria: get('.cat-cat').value, largo: get('.cat-largo').value
+        });
+        tr.querySelectorAll('input').forEach(i => i.classList.remove('invalid'));
+        if (!it.codigo && !it.descripcion && !it.categoria && !it.largo) return;   // fila vacía: se ignora
+        const key = it.codigo.toLowerCase();
+        let bad = false;
+        if (!it.codigo || seen.has(key)) { get('.cat-codigo').classList.add('invalid'); bad = true; }
+        if (!it.descripcion) { get('.cat-desc').classList.add('invalid'); bad = true; }
+        if (!(it.largo > 0)) { get('.cat-largo').classList.add('invalid'); bad = true; }
+        if (bad) { errors++; return; }
+        seen.add(key);
+        list.push(it);
+    });
+    if (errors) { toast('REVISE LAS FILAS MARCADAS EN ROJO (CÓDIGO REPETIDO O DATOS FALTANTES).', 4000); return; }
+
+    const btn = document.getElementById('btn-catalog-save');
+    btn.disabled = true;
+    try {
+        if (catalogMode === 'supabase') {
+            const fields = it => ({ codigo: it.codigo, descripcion: it.descripcion, categoria: it.categoria, largo: it.largo });
+            const keepIds = new Set(list.filter(it => it.id != null).map(it => String(it.id)));
+            const removedIds = profileCatalog.filter(it => it.id != null && !keepIds.has(String(it.id))).map(it => it.id);
+            // Filas existentes: se actualizan por id
+            for (const it of list.filter(x => x.id != null)) {
+                const { error } = await supabaseClient.from(CATALOG_TABLE).update(fields(it)).eq('id', it.id);
+                if (error) throw error;
+            }
+            // Filas nuevas
+            const fresh = list.filter(x => x.id == null).map(fields);
+            if (fresh.length) {
+                const { error } = await supabaseClient.from(CATALOG_TABLE).insert(fresh);
+                if (error) throw error;
+            }
+            // Filas quitadas
+            if (removedIds.length) {
+                const { error } = await supabaseClient.from(CATALOG_TABLE).delete().in('id', removedIds);
+                if (error) throw error;
+            }
+        } else {
+            memoryCatalog = list.map(it => ({ ...it, id: null }));
+            try { localStorage.setItem(CATALOG_LOCAL_KEY, JSON.stringify(memoryCatalog)); }
+            catch (_) { toast('ESTE NAVEGADOR NO PERMITE GUARDAR DATOS: EL LISTADO DURA HASTA CERRAR LA PÁGINA.', 4500); }
         }
-    </script>
+        await loadProfileCatalog();
+        closeModal('catalog-modal');
+        toast(`LISTADO GUARDADO (${list.length} PERFIL${list.length === 1 ? '' : 'ES'}).`);
+    } catch (err) {
+        alert('ERROR AL GUARDAR EL LISTADO: ' + (err.message || err));
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const id of ['catalog-modal', 'admin-login-modal']) {
+        if (isModalOpen(id)) { closeModal(id); return; }
+    }
+});
+
+(async function init() {
+    renderProfileSelect();
+    renderInputRows();
+    renderPartsTable();
+    updateButtonStates();
+    loadProfileCatalog();
+    await populateSavedProjectsDropdown();
+    initRealtimeSync();
+    lastSelectedValue = document.getElementById('saved-projects-select').value;
+})();
+</script>
 </body>
 </html>
